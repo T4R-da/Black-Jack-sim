@@ -35,7 +35,7 @@ Language: C++
 ## Setup & Compilation
 
 ### Requirements
-- OS: Linux (or any POSIX system with termios support)
+- OS: Linux or Windows (or any POSIX system with termios support)
 - Compiler: G++ (GCC) or Clang with C++17 support
 - Audio File: A sound.wav file must be in the root directory (optional; audio is skipped if missing).
 - Dependencies: miniaudio.h (single-header) must be in the project folder.
@@ -44,7 +44,7 @@ Language: C++
 To compile via the command line using GCC:
 
 ```bash
-g++ -std=c++17 main.cpp -o blackjack -lpthread -ldl
+g++ -std=c++17 main.cpp -o blackjack -lpthread
 ```
 
 The executable `blackjack` can then be run with:

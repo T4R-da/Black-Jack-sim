@@ -7,8 +7,13 @@
 #include <thread>
 #include <chrono>
 #include <algorithm>
+
+#ifdef _WIN32
+#include <conio.h>
+#else
 #include <termios.h>
 #include <unistd.h>
+#endif
 
 // ANSI Colors
 #define RESET   "\033[0m"
@@ -130,18 +135,45 @@ inline void clearScreen() {
 
 inline void printHeader() {
     std::cout << RED << BOLD << R"(
-    =================================================================
+   =================================================================
         ____  __    ___   ________ __        _____   ________ __
        / __ )/ /   /   | / ____/ //_/       / /   | / ____/ //_/
       / __  / /   / /| |/ /   / ,<     __  / / /| |/ /   / ,<   
      / /_/ / /___/ ___ / /___/ /| |   / /_/ / ___ / /___/ /| |  
     /_____/_____/_/  |_\____/_/ |_|   \____/_/  |_\____/_/ |_|                                                       
     
-    =================================================================)" << RESET << std::endl;
+   =================================================================)" << RESET << std::endl;
 }
 
-// --- Cross‑platform getch (Linux) ---
+// --- Cross-platform getch ---
 inline int getch() {
+#ifdef _WIN32
+    static int pending[2];
+    static int pendingCount = 0;
+    static int pendingIndex = 0;
+
+    if (pendingIndex < pendingCount) return pending[pendingIndex++];
+    pendingIndex = pendingCount = 0;
+
+    int ch = _getch();
+    if (ch == 0 || ch == 0xE0) {
+        int arrow = _getch();
+        int ansiArrow = 0;
+        if (arrow == 72) ansiArrow = 'A';
+        else if (arrow == 80) ansiArrow = 'B';
+        else if (arrow == 77) ansiArrow = 'C';
+        else if (arrow == 75) ansiArrow = 'D';
+
+        if (ansiArrow != 0) {
+            pending[0] = '[';
+            pending[1] = ansiArrow;
+            pendingCount = 2;
+            return 27;
+        }
+        return arrow;
+    }
+    return ch;
+#else
     struct termios oldt, newt;
     int ch;
     tcgetattr(STDIN_FILENO, &oldt);
@@ -151,6 +183,7 @@ inline int getch() {
     ch = getchar();
     tcsetattr(STDIN_FILENO, TCSANOW, &oldt);
     return ch;
+#endif
 }
 
 inline void waitForEnter() {
