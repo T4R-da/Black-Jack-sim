@@ -7,13 +7,7 @@
 #include <thread>
 #include <chrono>
 #include <algorithm>
-
-#ifdef _WIN32
 #include <conio.h>
-#else
-#include <termios.h>
-#include <unistd.h>
-#endif
 
 // ANSI Colors
 #define RESET   "\033[0m"
@@ -34,6 +28,7 @@ enum class Rank {
 
 enum class Suit { HEARTS = 0, DIAMONDS = 1, CLUBS = 2, SPADES = 3 };
 
+// This struct generates cards with ranks and symbols
 struct Card {
     Rank rank;
     Suit suit;
@@ -62,7 +57,6 @@ struct Card {
     }
 };
 
-// --- TIMING UTILS ---
 inline void sleepMs(int ms) {
     std::this_thread::sleep_for(std::chrono::milliseconds(ms));
 }
@@ -71,7 +65,7 @@ inline void sleepRandom() {
     sleepMs(1000 + (rand() % 1000));
 }
 
-// --- DECK CLASS ---
+// Class for making decks
 class Deck {
 private:
     std::vector<Card> cards;
@@ -107,7 +101,7 @@ public:
     }
 };
 
-// --- LOGIC ---
+// Card value calculator
 inline int getCardValue(Rank r) {
     int v = (int)r;
     if (v >= 11 && v <= 13) return 10;
@@ -115,6 +109,7 @@ inline int getCardValue(Rank r) {
     return v;
 }
 
+// Hand value calculator
 inline int calculateHandValue(const std::vector<Card>& hand) {
     int total = 0, aces = 0;
     for (const auto& c : hand) {
@@ -128,11 +123,11 @@ inline int calculateHandValue(const std::vector<Card>& hand) {
     return total;
 }
 
-// --- UI HELPERS ---
 inline void clearScreen() {
     std::cout << "\033[2J\033[H";
 }
 
+// ASCII main title
 inline void printHeader() {
     std::cout << RED << BOLD << R"(
    =================================================================
@@ -145,7 +140,7 @@ inline void printHeader() {
    =================================================================)" << RESET << std::endl;
 }
 
-// --- Cross-platform getch ---
+// Cross-platform getch
 inline int getch() {
 #ifdef _WIN32
     static int pending[2];

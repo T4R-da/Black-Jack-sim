@@ -5,6 +5,7 @@
 #define MINIAUDIO_IMPLEMENTATION
 #include "miniaudio.h"
 
+// Used for refreshing between matches
 void refreshUI(const std::vector<Card>& pHand, const std::vector<Card>& dHand,
                std::string phase, bool revealDealer, int deckSize = 52) {
     clearScreen();
@@ -34,6 +35,7 @@ void refreshUI(const std::vector<Card>& pHand, const std::vector<Card>& dHand,
     std::cout << "\n----------------------------------------\n";
 }
 
+// Main function to start games
 void playGame(ma_engine* pMainEngine) {
     Deck deck;
     deck.shuffle();
@@ -75,7 +77,7 @@ void playGame(ma_engine* pMainEngine) {
 
     refreshUI(pHand, dHand, "INITIAL DEAL", false, deck.remaining());
 
-    // Blackjack checks...
+    // Blackjack checks
     if (pVal == 21 && dVal == 21) {
         std::cout << YELLOW << "Both have Blackjack! PUSH." << RESET << std::endl;
         sleepMs(2000);
@@ -123,7 +125,7 @@ void playGame(ma_engine* pMainEngine) {
         }
     }
 
-    // Dealer turn
+    // Dealer turn (CPU)
     if (!playerBusted) {
         dVal = calculateHandValue(dHand);
         while (dVal < 17) {
@@ -137,7 +139,7 @@ void playGame(ma_engine* pMainEngine) {
         }
     }
 
-    // Resolution
+    // Results
     refreshUI(pHand, dHand, "FINAL RESULTS", true, deck.remaining());
     int pFinal = calculateHandValue(pHand);
     int dFinal = calculateHandValue(dHand);
